@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de Artículos - MVP</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f8;
+        margin: 0;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    label {
+        font-weight: bold;
+    }
+
+    input, textarea {
+        padding: 8px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+    button {
+        padding: 10px;
+        font-size: 14px;
+        background-color: #2c3e50;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #34495e;
+    }
+
+    .message {
+        margin-top: 10px;
+        font-size: 14px;
+    }
+
+    .success {
+        color: green;
+    }
+
+    .error {
+        color: red;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Registrar Nuevo Artículo</h1>
+
+    <form id="articleForm">
+        <div>
+            <label for="title">Título *</label>
+            <input type="text" id="title" required>
+        </div>
+
+        <div>
+            <label for="author">Autor *</label>
+            <input type="text" id="author" required>
+        </div>
+
+        <div>
+            <label for="summary">Resumen *</label>
+            <textarea id="summary" rows="4" required></textarea>
+        </div>
+
+        <button type="submit">Guardar Artículo</button>
+    </form>
+
+    <div id="message" class="message"></div>
+</div>
+
+<script>
+class ArticleManager {
+
+    static getArticles() {
+        const data = localStorage.getItem("articles");
+        return data ? JSON.parse(data) : [];
+    }
+
+    static saveArticles(articles) {
+        localStorage.setItem("articles", JSON.stringify(articles));
+    }
+
+    static createArticle(article) {
+        const articles = this.getArticles();
+        articles.push(article);
+        this.saveArticles(articles);
+    }
+}
+
+class ValidationService {
+
+    static validate(title, author, summary) {
+        if (!title.trim() || !author.trim() || !summary.trim()) {
+            return false;
+        }
+        return true;
+    }
+}
+
+document.getElementById("articleForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const title = document.getElementById("title").value;
+    const author = document.getElementById("author").value;
+    const summary = document.getElementById("summary").value;
+    const messageDiv = document.getElementById("message");
+
+    if (!ValidationService.validate(title, author, summary)) {
+        messageDiv.textContent = "Todos los campos son obligatorios.";
+        messageDiv.className = "message error";
+        return;
+    }
+
+    const article = {
+        id: Date.now(),
+        title,
+        author,
+        summary,
+        status: "Registrado",
+        createdAt: new Date().toISOString()
+    };
+
+    ArticleManager.createArticle(article);
+
+    messageDiv.textContent = "Artículo guardado correctamente.";
+    messageDiv.className = "message success";
+
+    document.getElementById("articleForm").reset();
+});
+</script>
+
+</body>
+</html>
